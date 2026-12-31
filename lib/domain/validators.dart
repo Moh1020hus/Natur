@@ -24,3 +24,19 @@ String? validateOptionalInt(String? value, {required int min, required int max})
   if (number == null) return 'Ganze Zahl eingeben';
   return number < min || number > max ? 'Zwischen $min und $max' : null;
 }
+
+String? validatePostcode(String? value) =>
+    RegExp(r'^\d{5}$').hasMatch((value ?? '').trim())
+    ? null
+    : 'Gib eine Postleitzahl mit 5 Ziffern ein';
+
+/// E-Mail-Adresse oder Telefonnummer mit mindestens 6 Ziffern.
+String? validateContact(String? value) {
+  final text = (value ?? '').trim();
+  final isPhone =
+      RegExp(r'^[+\d][\d\s()/-]*$').hasMatch(text) &&
+      RegExp(r'\d').allMatches(text).length >= 6;
+  return isPhone || validateEmail(text) == null
+      ? null
+      : 'Gib eine Telefonnummer oder E-Mail-Adresse ein';
+}

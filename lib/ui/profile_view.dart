@@ -98,12 +98,12 @@ class ProfileView extends StatelessWidget {
             leading: const Icon(Icons.thumbs_up_down_outlined),
             title: const Text('Feedback geben'),
             subtitle: const Text('Lob oder Kritik'),
-            onTap: () => _open(context, const FeedbackPage.feedback()),
+            onTap: () => openForm(context, const FeedbackPage.feedback()),
           ),
           ListTile(
             leading: const Icon(Icons.bug_report_outlined),
             title: const Text('Fehler melden'),
-            onTap: () => _open(context, const FeedbackPage.bug()),
+            onTap: () => openForm(context, const FeedbackPage.bug()),
           ),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
@@ -304,7 +304,7 @@ class _DeleteAccountForm extends StatelessWidget {
     onSubmit: () => _submit(context),
     children: const [
       Text(
-        'E-Mail, Pseudonym und Feedback werden gelöscht. Deine Bäume, Fotos und Bewertungen '
+        'E-Mail, Pseudonym, Feedback und Anfragen werden gelöscht. Deine Bäume, Fotos und Bewertungen '
         'bleiben ohne Bezug zu dir erhalten. Das lässt sich nicht rückgängig machen.',
       ),
     ],

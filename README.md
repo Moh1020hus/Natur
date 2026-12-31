@@ -11,6 +11,7 @@ MVP als Web-App im Stil von Material 3, installierbar auf dem Startbildschirm.
 - Karte mit Bäumen in echter Kronengröße, farbig nach Schadstufe 0–4, dazu eine Liste nach Entfernung
 - Baum erfassen in drei Schritten: GPS-Prüfung, Fotos, Angaben
 - Bewertungen mit Mittelwert, weitere Fotos, Fehler in Einträgen melden
+- Baumpflege anfragen: Formular mit Einwilligung, der Betreiber leitet Anfragen von Hand weiter
 - Feedback, Weiterempfehlen, Datenschutz, Impressum
 
 Noch nicht enthalten: Swipe-Funktion, Benutzer-Matching, „Kennwort vergessen“, Verwaltungsoberfläche.
@@ -81,6 +82,20 @@ SUPABASE_TEST_KEY=<Publishable key> flutter test test/supabase_test.dart   # Bac
 Danach veröffentlicht jeder Push auf `main` die App.
 
 **Vor echten Nutzern:** Platzhalter in `lib/ui/legal_page.dart` ausfüllen und die Texte prüfen lassen.
+
+## Anfragen zur Baumpflege bearbeiten
+
+Im Supabase-Dashboard den SQL-Editor öffnen:
+
+```sql
+-- offene Anfragen mit Baumdaten und Fotos
+select * from operator.care_requests where forwarded_at is null;
+
+-- nach dem Weiterleiten (höchstens drei Firmen, so steht es in der Einwilligung)
+update public.care_requests set forwarded_at = now(), forwarded_to = 'Firma A, Firma B' where id = '…';
+```
+
+Fotos liegen unter `<Projekt-URL>/storage/v1/object/public/tree-photos/<Pfad>`.
 
 ## Aufbau
 

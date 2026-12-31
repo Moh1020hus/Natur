@@ -28,6 +28,12 @@ const _privacy = [
         'den du erfasst. Den Aufnahmeort in Fotos entfernt die App vor dem Hochladen.',
   ),
   (
+    'Anfragen zur Baumpflege',
+    'Wenn du eine Anfrage stellst, speichern wir Postleitzahl, Beschreibung und deine Kontaktdaten und geben sie '
+        'mit den Baumdaten an bis zu drei Baumpflegefirmen in deiner Nähe weiter. Das geschieht nur mit deiner Einwilligung. '
+        'Du kannst sie über die Adresse im Impressum widerrufen.',
+  ),
+  (
     'Dienstleister',
     'Datenbank, Login und Fotospeicher: Supabase, Region [Region eintragen]. '
         'Kartenbilder lädt dein Gerät direkt vom Bundesamt für Kartographie und Geodäsie, das dabei deine IP-Adresse erhält. '
@@ -35,7 +41,7 @@ const _privacy = [
   ),
   (
     'Konto löschen',
-    'Im Profil kannst du dein Konto jederzeit löschen. E-Mail, Pseudonym und Feedback werden gelöscht. '
+    'Im Profil kannst du dein Konto jederzeit löschen. E-Mail, Pseudonym, Feedback und Anfragen werden gelöscht. '
         'Bäume, Fotos und Bewertungen bleiben ohne Bezug zu dir erhalten.',
   ),
   (

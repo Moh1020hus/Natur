@@ -41,6 +41,14 @@ abstract interface class Repository {
     String? category,
     String? treeId,
   });
+
+  /// Anfrage an Baumpflegefirmen. Nur nach ausdrücklicher Einwilligung aufrufen.
+  Future<void> sendCareRequest({
+    required String treeId,
+    required String postcode,
+    required String problem,
+    required String contact,
+  });
 }
 
 const duplicateTreeMessage =

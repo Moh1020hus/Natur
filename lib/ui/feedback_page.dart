@@ -51,8 +51,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
       treeId: widget.tree?.id,
     );
     if (!mounted) return;
-    showMessage(context, 'Danke, deine Nachricht ist angekommen.');
-    Navigator.pop(context);
+    Navigator.pop(context, 'Danke, deine Nachricht ist angekommen.');
   }
 
   @override

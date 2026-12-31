@@ -81,4 +81,30 @@ void main() {
     expect(find.text('Robinie'), findsOneWidget);
     expect(find.text('0 m'), findsOneWidget);
   });
+
+  testWidgets('Baumpflege anfragen verlangt die Einwilligung', (tester) async {
+    await start(tester);
+    await tester.tap(find.text('Demo-Zugang ausfüllen'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Einloggen'));
+    await settle(tester);
+    await tester.tap(find.text('Liste'));
+    await settle(tester);
+    await tester.tap(find.text('Sandbirke'));
+    await settle(tester);
+    await tester.tap(find.text('Baumpflege anfragen'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('postcode')), '04109');
+    await tester.enterText(find.byKey(const Key('problem')), 'Krone kahl');
+    await tester.enterText(find.byKey(const Key('contact')), 'ich@example.de');
+    await tester.tap(find.text('Anfrage senden'));
+    await settle(tester);
+    expect(find.textContaining('Ohne Einwilligung'), findsOneWidget);
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.text('Anfrage senden'));
+    await settle(tester);
+    expect(find.text('Anfrage senden'), findsNothing);
+    // Muss über dem Baum-Blatt liegen, nicht dahinter.
+    expect(find.textContaining('Anfrage gesendet').hitTestable(), findsOneWidget);
+  });
 }

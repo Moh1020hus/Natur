@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../data/repository.dart';
 import '../domain/format.dart';
 import '../domain/models.dart';
+import 'care_request_page.dart';
 import 'common.dart';
 import 'feedback_page.dart';
 import 'photo_button.dart';
@@ -164,6 +165,12 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
                   '${formatDistance(tree.position.distanceTo(state.fix!.position))} entfernt',
                 ),
         ),
+        const SizedBox(height: 8),
+        FilledButton.tonalIcon(
+          onPressed: () => openForm(context, CareRequestPage(tree: tree)),
+          icon: const Icon(Icons.handyman_outlined),
+          label: const Text('Baumpflege anfragen'),
+        ),
         const Divider(height: 32),
         if (_error != null) ...[
           ErrorText(_error),
@@ -212,10 +219,7 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
         ],
         const SizedBox(height: 8),
         TextButton.icon(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(builder: (_) => FeedbackPage.bug(tree: tree)),
-          ),
+          onPressed: () => openForm(context, FeedbackPage.bug(tree: tree)),
           icon: const Icon(Icons.flag_outlined),
           label: const Text('Fehler in diesem Eintrag melden'),
         ),

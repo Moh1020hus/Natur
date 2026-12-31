@@ -8,6 +8,16 @@ void showMessage(BuildContext context, String message) => ScaffoldMessenger.of(c
   ..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(message)));
 
+/// Öffnet eine Formularseite, die beim Absenden ihre Erfolgsmeldung zurückgibt.
+/// Die Meldung erscheint dort, wo das Formular geöffnet wurde.
+Future<void> openForm(BuildContext context, Widget page) async {
+  final message = await Navigator.push(
+    context,
+    MaterialPageRoute<String>(builder: (_) => page),
+  );
+  if (message != null && context.mounted) showMessage(context, message);
+}
+
 class ConditionDot extends StatelessWidget {
   const ConditionDot(this.condition, {super.key, this.size = 14});
   final Condition? condition;
@@ -133,4 +143,26 @@ class PageBody extends StatelessWidget {
       child: ListView(padding: const EdgeInsets.all(16), children: children),
     ),
   );
+}
+
+/// Pflicht-Einwilligung innerhalb eines [Form], anfangs nicht angekreuzt.
+class ConsentField extends FormField<bool> {
+  ConsentField({super.key, required String text, required String errorText})
+    : super(
+        initialValue: false,
+        validator: (value) => value! ? null : errorText,
+        builder: (field) => CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          value: field.value,
+          onChanged: field.didChange,
+          title: Text(text),
+          subtitle: field.errorText == null
+              ? null
+              : Text(
+                  field.errorText!,
+                  style: TextStyle(color: Theme.of(field.context).colorScheme.error),
+                ),
+        ),
+      );
 }

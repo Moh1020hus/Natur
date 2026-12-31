@@ -103,9 +103,38 @@ void main() {
       throwsA(isA<PostgrestException>()),
     );
 
+    // Anfragen mit Kontaktdaten sieht nur, wer sie gestellt hat.
+    await a.sendCareRequest(
+      treeId: id,
+      postcode: '04109',
+      problem: 'Ast hängt über dem Weg',
+      contact: '0341 123456',
+    );
+    final own = await clientA.from('care_requests').select();
+    expect(own.single['consent_at'], isNotNull);
+    expect(await clientB.from('care_requests').select(), isEmpty);
+    await expectLater(
+      clientA.from('care_requests').insert({
+        'user_id': anna.id,
+        'postcode': '04109',
+        'problem': 'Ast hängt',
+        'contact': '0341 123456',
+        'forwarded_to': 'X',
+      }),
+      throwsA(isA<PostgrestException>()),
+    );
+    await expectLater(
+      clientB.schema('operator').from('care_requests').select(),
+      throwsA(isA<PostgrestException>()),
+    );
+
     // Ohne Login ist nichts lesbar.
     final anon = _client();
     await expectLater(anon.from('trees').select(), throwsA(isA<PostgrestException>()));
+    await expectLater(
+      anon.from('care_requests').select(),
+      throwsA(isA<PostgrestException>()),
+    );
     await expectLater(
       SupabaseRepository(anon).treesNear(spot, 100),
       throwsA(isA<AppException>()),

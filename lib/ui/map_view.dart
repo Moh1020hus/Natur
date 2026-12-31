@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../config.dart';
@@ -114,10 +115,7 @@ class MapViewState extends State<MapView> {
                 ],
               ),
             _CrownLayer(trees: state.trees, onOpen: widget.onOpen),
-            const Align(
-              alignment: Alignment.bottomLeft,
-              child: _MapCaption(Config.tileAttribution),
-            ),
+            const Align(alignment: Alignment.bottomLeft, child: _MapCaption()),
           ],
         ),
         if (state.loadingTrees)
@@ -220,16 +218,26 @@ class _CrownLayer extends StatelessWidget {
   }
 }
 
+/// Quellenvermerk mit den Links, die basemap.de verlangt.
 class _MapCaption extends StatelessWidget {
-  const _MapCaption(this.text);
-  final String text;
+  const _MapCaption();
 
   @override
   Widget build(BuildContext context) => ColoredBox(
     color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.8),
+    child: Wrap(
+      children: [
+        _link(context, '© GeoBasis-DE / BKG (2026)', 'https://www.bkg.bund.de'),
+        _link(context, 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'),
+      ],
+    ),
+  );
+
+  Widget _link(BuildContext context, String label, String url) => InkWell(
+    onTap: () => launchUrl(Uri.parse(url)),
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      child: Text(text, style: Theme.of(context).textTheme.labelSmall),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      child: Text(label, style: Theme.of(context).textTheme.labelSmall),
     ),
   );
 }

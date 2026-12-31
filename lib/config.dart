@@ -10,16 +10,9 @@ abstract final class Config {
   static const isDemo = supabaseUrl == '' || supabaseKey == '';
 
   /// basemap.de: amtliche Karte, CC BY 4.0, auch kommerziell nutzbar. Deckt Deutschland ab.
-  static const tileUrl = String.fromEnvironment(
-    'TILE_URL',
-    defaultValue:
-        'https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/'
-        'de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/{z}/{y}/{x}.png',
-  );
-  static const tileAttribution = String.fromEnvironment(
-    'TILE_ATTRIBUTION',
-    defaultValue: '© GeoBasis-DE / BKG (2026) CC BY 4.0',
-  );
+  static const tileUrl =
+      'https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/'
+      'de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/{z}/{y}/{x}.png';
 
   /// Kartenmitte ohne Standortfreigabe (Leipzig, wie im Prototyp).
   static const startLat = 51.3325;

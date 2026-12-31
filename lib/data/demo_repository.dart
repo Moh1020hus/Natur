@@ -266,4 +266,12 @@ class DemoRepository implements Repository {
     String? category,
     String? treeId,
   }) async {}
+
+  @override
+  Future<void> sendCareRequest({
+    required String treeId,
+    required String postcode,
+    required String problem,
+    required String contact,
+  }) async {}
 }

@@ -233,6 +233,21 @@ class SupabaseRepository implements Repository {
     }),
   );
 
+  @override
+  Future<void> sendCareRequest({
+    required String treeId,
+    required String postcode,
+    required String problem,
+    required String contact,
+  }) => _guard(
+    () => _client.from('care_requests').insert({
+      'tree_id': treeId,
+      'postcode': postcode,
+      'problem': problem,
+      'contact': contact,
+    }),
+  );
+
   static String _uuid() {
     final random = Random.secure();
     final b = List.generate(16, (_) => random.nextInt(256));

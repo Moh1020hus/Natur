@@ -21,7 +21,6 @@ class _LoginPageState extends State<LoginPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _register = false;
-  bool _consent = false;
   bool _hidePassword = true;
 
   @override
@@ -141,28 +140,9 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       if (_register) ...[
                         const SizedBox(height: 8),
-                        FormField<bool>(
-                          validator: (_) => _consent
-                              ? null
-                              : 'Bitte stimme den Datenschutzhinweisen zu.',
-                          builder: (field) => CheckboxListTile(
-                            key: const Key('consent'),
-                            contentPadding: EdgeInsets.zero,
-                            controlAffinity: ListTileControlAffinity.leading,
-                            value: _consent,
-                            onChanged: (v) => setState(() => _consent = v ?? false),
-                            title: const Text(
-                              'Ich habe die Datenschutzhinweise gelesen und stimme der Verarbeitung meiner Daten zu.',
-                            ),
-                            subtitle: field.errorText == null
-                                ? null
-                                : Text(
-                                    field.errorText!,
-                                    style: TextStyle(
-                                      color: Theme.of(context).colorScheme.error,
-                                    ),
-                                  ),
-                          ),
+                        ConsentField(
+                          text: 'Ich habe die Datenschutzhinweise gelesen und stimme der Verarbeitung meiner Daten zu.',
+                          errorText: 'Bitte stimme den Datenschutzhinweisen zu.',
                         ),
                       ],
                       const SizedBox(height: 20),

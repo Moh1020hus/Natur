@@ -27,6 +27,13 @@ void main() {
     expect(validateOptionalInt('', min: 1, max: 40), isNull);
     expect(validateOptionalInt('41', min: 1, max: 40), isNotNull);
     expect(validateOptionalInt('1,5', min: 1, max: 40), isNotNull);
+    expect(validatePostcode('0410'), isNotNull);
+    expect(validatePostcode('04109'), isNull);
+    expect(validateContact('0341 / 123-456'), isNull);
+    expect(validateContact('+49 (341) 123456'), isNull);
+    expect(validateContact('a@b.de'), isNull);
+    expect(validateContact('ruf an'), isNotNull);
+    expect(validateContact('12345'), isNotNull);
     expect(formatDistance(999.4), '999 m');
     expect(formatDistance(1234), '1,2 km');
     expect(Condition.fromAverage(1.5), Condition.medium);
