@@ -1,0 +1,84 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kronendach/app_state.dart';
+import 'package:kronendach/data/demo_repository.dart';
+import 'package:kronendach/data/location.dart';
+import 'package:kronendach/domain/models.dart';
+import 'package:kronendach/main.dart';
+import 'package:material_ui/material_ui.dart';
+
+class _FixedLocation implements LocationService {
+  @override
+  Future<LocationFix> locate() async => const LocationFix(GeoPoint(51.34, 12.36), 5);
+}
+
+void main() {
+  late AppState state;
+
+  Future<void> start(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    state = AppState(DemoRepository(), _FixedLocation());
+    await tester.pumpWidget(KronendachApp(state: state));
+  }
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets('Registrierung verlangt die Einwilligung', (tester) async {
+    await start(tester);
+    await tester.tap(find.text('Registrieren'));
+    await settle(tester);
+    await tester.enterText(find.byKey(const Key('pseudonym')), 'Buchfink');
+    await tester.enterText(find.byKey(const Key('email')), 'buchfink@example.de');
+    await tester.enterText(find.byKey(const Key('password')), 'geheim123');
+    await tester.tap(find.text('Konto erstellen'));
+    await settle(tester);
+    expect(find.text('Bitte stimme den Datenschutzhinweisen zu.'), findsOneWidget);
+    expect(state.user, isNull);
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.text('Konto erstellen'));
+    await settle(tester);
+    expect(state.user?.pseudonym, 'Buchfink');
+  });
+
+  testWidgets('Login, Baum erfassen, in der Liste sehen', (tester) async {
+    await start(tester);
+    await tester.tap(find.text('Demo-Zugang ausfüllen'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Einloggen'));
+    await settle(tester);
+    expect(state.trees, hasLength(11));
+
+    await tester.tap(find.text('Baum erfassen'));
+    await settle(tester);
+    final next = find.widgetWithText(FilledButton, 'Weiter');
+    expect(tester.widget<FilledButton>(next).onPressed, isNull);
+    await tester.tap(find.text('Standort prüfen'));
+    await settle(tester);
+    await tester.tap(next);
+    await settle(tester);
+    await tester.tap(find.text('Ohne Foto weiter'));
+    await settle(tester);
+
+    await tester.tap(find.byKey(const Key('species')));
+    await settle(tester);
+    await tester.tap(find.text('Robinie').last);
+    await settle(tester);
+    await tester.tap(find.text('Baum speichern'));
+    await settle(tester);
+    expect(find.text('Wähle einen Zustand aus.'), findsOneWidget);
+    await tester.tap(find.text('Leicht geschädigt'));
+    await tester.tap(find.text('Baum speichern'));
+    await settle(tester);
+
+    expect(find.text('Baum gespeichert'), findsOneWidget);
+    await tester.tap(find.text('Liste'));
+    await settle(tester);
+    expect(find.text('Robinie'), findsOneWidget);
+    expect(find.text('0 m'), findsOneWidget);
+  });
+}
