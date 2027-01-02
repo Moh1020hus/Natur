@@ -5,6 +5,7 @@ import '../domain/models.dart';
 import '../l10n/l10n.dart';
 import 'botanical.dart';
 import 'theme.dart';
+import 'tree_portrait.dart';
 
 void showMessage(BuildContext context, String message) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
@@ -18,22 +19,6 @@ Future<void> openForm(BuildContext context, Widget page) async {
     MaterialPageRoute<String>(builder: (_) => page),
   );
   if (message != null && context.mounted) showMessage(context, message);
-}
-
-class ConditionDot extends StatelessWidget {
-  const ConditionDot(this.condition, {super.key, this.size = 14});
-  final Condition? condition;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: conditionColor(context, condition),
-    ),
-  );
 }
 
 class ErrorText extends StatelessWidget {
@@ -57,7 +42,15 @@ class ErrorText extends StatelessWidget {
 
 /// Schadstufe als Auswahlliste, eine Zeile je Stufe mit Erklärung.
 class ConditionPicker extends StatelessWidget {
-  const ConditionPicker({super.key, required this.value, required this.onChanged});
+  const ConditionPicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.species = otherSpecies,
+  });
+
+  /// Bestimmt die Wuchsform der Vergleichsbilder.
+  final String species;
   final Condition? value;
   final ValueChanged<Condition?> onChanged;
 
@@ -75,7 +68,16 @@ class ConditionPicker extends StatelessWidget {
               value: c,
               title: Text(context.tr(c.label)),
               subtitle: Text(context.tr(c.description)),
-              secondary: ConditionDot(c, size: 20),
+              contentPadding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
+              secondary: TreeTile(
+                size: 56,
+                child: TreePortrait(
+                  species: species,
+                  crownDiameterM: 16,
+                  trunkGirthCm: 160,
+                  condition: c,
+                ),
+              ),
             ),
         ],
       ),

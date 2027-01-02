@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/models.dart';
 import 'theme.dart';
+import 'tree_portrait.dart';
 
 /// Flächige Pflanzen-Illustrationen, vollständig im Code gezeichnet.
 /// Rein dekorativ: für Screenreader und Berührungen unsichtbar.
@@ -287,10 +289,10 @@ class _BotanicalPainter extends CustomPainter {
       bark,
     );
     c
-      ..drawPath(_cloud(const Offset(0, -108), 62, 54, 11), _fill(Palette.leaf))
+      ..drawPath(scallop(const Offset(0, -108), 62, 54, 11), _fill(Palette.leaf))
       ..save()
-      ..clipPath(_cloud(const Offset(0, -108), 62, 54, 11))
-      ..drawPath(_cloud(const Offset(-20, -130), 48, 40, 9), _fill(Palette.mossLight))
+      ..clipPath(scallop(const Offset(0, -108), 62, 54, 11))
+      ..drawPath(scallop(const Offset(-20, -130), 48, 40, 9), _fill(Palette.mossLight))
       ..restore();
     final limb = _stroke(Colors.white, 5);
     c
@@ -306,20 +308,6 @@ class _BotanicalPainter extends CustomPainter {
     ]) {
       c.drawCircle(Offset(x, y), 4.5, _fill(Palette.sun));
     }
-  }
-
-  Path _cloud(Offset center, double rx, double ry, int bumps) {
-    Offset point(int i) {
-      final a = 2 * math.pi * i / bumps;
-      return center + Offset(math.cos(a) * rx, math.sin(a) * ry);
-    }
-
-    final path = Path()..moveTo(point(0).dx, point(0).dy);
-    final radius = Radius.circular(math.pi * (rx + ry) / 2 / bumps * 1.12);
-    for (var i = 1; i <= bumps; i++) {
-      path.arcToPoint(point(i), radius: radius);
-    }
-    return path..close();
   }
 
   void _coralPlant(Canvas c) {
@@ -371,7 +359,7 @@ class _BotanicalPainter extends CustomPainter {
             ..quadraticBezierTo(x * .3, y * .5, x, y),
           _stroke(Palette.leaf, 2.2),
         )
-        ..drawPath(_cloud(Offset(x, y), r, r, 9), _fill(Palette.sun))
+        ..drawPath(scallop(Offset(x, y), r, r, 9), _fill(Palette.sun))
         ..drawCircle(Offset(x, y), r * .5, _fill(Palette.slate));
     }
   }
@@ -405,7 +393,7 @@ class _BotanicalPainter extends CustomPainter {
       old.dark != dark;
 }
 
-/// Wortmarke mit Blatt, wie das Logo oben links in der Vorlage.
+/// Wortmarke mit der Krone, die auch die Bäume auf der Karte markiert.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key});
 
@@ -414,7 +402,7 @@ class BrandMark extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     spacing: 8,
     children: [
-      Icon(Icons.park, color: Theme.of(context).colorScheme.onSurface, size: 28),
+      const CrownMark(Condition.vital, size: 30),
       Flexible(
         child: Text(
           'Kronendach',

@@ -10,9 +10,11 @@ import '../data/repository.dart';
 import '../domain/models.dart';
 import '../domain/validators.dart';
 import '../l10n/l10n.dart';
+import 'botanical.dart';
 import 'common.dart';
 import 'photo_button.dart';
 import 'theme.dart';
+import 'tree_portrait.dart';
 
 class AddTreeResult {
   const AddTreeResult(this.position, this.failedPhotos);
@@ -225,25 +227,30 @@ class _AddTreePageState extends State<AddTreePage> {
         ),
       ),
       const SizedBox(height: 16),
-      FilledButton.tonal(
-        onPressed: _locating ? null : _locate,
-        child: Text(
-          fix == null ? context.tr('Standort prüfen') : context.tr('Erneut prüfen'),
+      // Nur der nächste sinnvolle Schritt ist hervorgehoben.
+      if (fix == null)
+        FilledButton(
+          style: primaryActionStyle(context),
+          onPressed: _locating ? null : _locate,
+          child: Text(context.tr('Standort prüfen')),
         ),
-      ),
-      if (AppScope.of(context).repository.isDemo) ...[
-        const SizedBox(height: 8),
-        OutlinedButton(
+      if (fix != null)
+        FilledButton(
+          style: primaryActionStyle(context),
+          onPressed: _locating ? null : () => setState(() => _step = 1),
+          child: Text(context.tr('Weiter')),
+        ),
+      const SizedBox(height: 4),
+      if (fix != null)
+        TextButton(
+          onPressed: _locating ? null : _locate,
+          child: Text(context.tr('Erneut prüfen')),
+        ),
+      if (AppScope.of(context).repository.isDemo)
+        TextButton(
           onPressed: _locating ? null : _simulate,
           child: Text(context.tr('Standort simulieren (Demo)')),
         ),
-      ],
-      const SizedBox(height: 8),
-      FilledButton(
-        style: primaryActionStyle(context),
-        onPressed: fix == null || _locating ? null : () => setState(() => _step = 1),
-        child: Text(context.tr('Weiter')),
-      ),
     ];
   }
 
@@ -304,6 +311,39 @@ class _AddTreePageState extends State<AddTreePage> {
     ),
   ];
 
+  /// Der Baum wächst mit, während die Angaben eingetragen werden.
+  Widget _preview() => Container(
+    height: 168,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      borderRadius: BorderRadius.circular(28),
+    ),
+    child: Stack(
+      children: [
+        const Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 36,
+          child: Botanical.bushes(),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: ListenableBuilder(
+            listenable: Listenable.merge([_crown, _girth]),
+            builder: (_, _) => TreePortrait(
+              species: _species ?? otherSpecies,
+              crownDiameterM: int.tryParse(_crown.text.trim()) ?? 8,
+              trunkGirthCm: int.tryParse(_girth.text.trim()),
+              condition: _condition,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
   List<Widget> _detailsStep() => [
     Form(
       key: _form,
@@ -311,6 +351,7 @@ class _AddTreePageState extends State<AddTreePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
+          _preview(),
           DropdownButtonFormField<String>(
             key: const Key('species'),
             initialValue: _species,
@@ -369,6 +410,7 @@ class _AddTreePageState extends State<AddTreePage> {
           ),
           Text(context.tr('Zustand'), style: Theme.of(context).textTheme.titleMedium),
           ConditionPicker(
+            species: _species ?? otherSpecies,
             value: _condition,
             onChanged: (v) => setState(() => _condition = v),
           ),

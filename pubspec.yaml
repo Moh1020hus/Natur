@@ -29,13 +29,18 @@ dev_dependencies:
 flutter:
   assets:
     - assets/fonts/LICENSE.txt
+    - assets/fonts/Gabarito-OFL.txt
   uses-material-design: true
   # Lokal gebündelt, damit beim Start nichts von Google Fonts geladen wird (DSGVO).
   fonts:
+    - family: Gabarito
+      fonts:
+        - asset: assets/fonts/Gabarito-Regular.ttf
+        - asset: assets/fonts/Gabarito-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Gabarito-Bold.ttf
+          weight: 700
+    # Nur Ersatz für fehlende Zeichen. Ohne sie lädt Flutter Roboto von Google nach.
     - family: Roboto
       fonts:
         - asset: assets/fonts/Roboto-Regular.ttf
-        - asset: assets/fonts/Roboto-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Roboto-Bold.ttf
-          weight: 700

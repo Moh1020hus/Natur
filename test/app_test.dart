@@ -60,7 +60,7 @@ void main() {
     await tester.tap(find.text('Baum erfassen'));
     await settle(tester);
     final next = find.widgetWithText(FilledButton, 'Weiter');
-    expect(tester.widget<FilledButton>(next).onPressed, isNull);
+    expect(next, findsNothing);
     await tester.tap(find.text('Standort prüfen'));
     await settle(tester);
     await tester.tap(next);

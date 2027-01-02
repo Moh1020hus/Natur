@@ -4,7 +4,7 @@ import '../app_state.dart';
 import '../domain/models.dart';
 import '../l10n/l10n.dart';
 import 'botanical.dart';
-import 'common.dart';
+import 'tree_portrait.dart';
 
 class TreeListView extends StatelessWidget {
   const TreeListView({super.key, required this.onOpen});
@@ -58,7 +58,10 @@ class TreeListView extends StatelessWidget {
               ),
             for (final tree in trees)
               ListTile(
-                leading: ConditionDot(tree.condition, size: 28),
+                leading: TreeTile(child: TreePortrait.of(tree)),
+                minVerticalPadding: 6,
+                titleTextStyle: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
                 title: Text(context.tr(tree.species)),
                 subtitle: Text(
                   '${context.tr(tree.condition?.label ?? 'Ohne Bewertung')}, '

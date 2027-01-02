@@ -12,7 +12,7 @@ import '../data/repository.dart';
 import '../domain/models.dart';
 import '../l10n/l10n.dart';
 import 'common.dart';
-import 'theme.dart';
+import 'tree_portrait.dart';
 
 LatLng _latLng(GeoPoint p) => LatLng(p.lat, p.lon);
 
@@ -163,13 +163,13 @@ class MapViewState extends State<MapView> {
   }
 }
 
-/// Bäume als Kreise in echter Kronengröße, farbig nach Zustand.
+/// Bäume als Kronen in echter Kronengröße, farbig nach Zustand.
 class _CrownLayer extends StatelessWidget {
   const _CrownLayer({required this.trees, required this.onOpen});
   final List<Tree> trees;
   final ValueChanged<Tree> onOpen;
 
-  static const _minSize = 16.0;
+  static const _minSize = 24.0;
   static const _tapSize = 40.0;
 
   @override
@@ -207,12 +207,7 @@ class _CrownLayer extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => onOpen(tree),
-          child: Center(
-            child: SizedBox.square(
-              dimension: size,
-              child: _CrownCircle(color: conditionColor(context, tree.condition)),
-            ),
-          ),
+          child: Center(child: CrownMark(tree.condition, size: size, halo: true)),
         ),
       ),
     );
@@ -280,7 +275,7 @@ class _LegendState extends State<_Legend> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 8,
-                  children: [ConditionDot(c), Text(context.tr(c.label))],
+                  children: [CrownMark(c, size: 24), Text(context.tr(c.label))],
                 ),
           ],
         ),
@@ -306,28 +301,6 @@ class _ErrorCard extends StatelessWidget {
           Text(context.tr(state.treesError!)),
           TextButton(onPressed: state.loadTrees, child: Text(context.tr('Erneut laden'))),
         ],
-      ),
-    ),
-  );
-}
-
-/// Halbtransparente Krone mit Stamm in der Mitte.
-class _CrownCircle extends StatelessWidget {
-  const _CrownCircle({required this.color});
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: color.withValues(alpha: 0.7),
-      border: Border.all(color: color, width: 2),
-    ),
-    child: Center(
-      child: Container(
-        width: 5,
-        height: 5,
-        decoration: const BoxDecoration(shape: BoxShape.circle, color: Palette.slateDeep),
       ),
     ),
   );

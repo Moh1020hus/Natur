@@ -102,7 +102,7 @@ Fotos liegen unter `<Projekt-URL>/storage/v1/object/public/tree-photos/<Pfad>`.
 
 - `lib/domain` Modelle und Prüfregeln
 - `lib/data` Schnittstelle `Repository` mit zwei Umsetzungen: Demo und Supabase
-- `lib/ui` Oberfläche, Farben in `theme.dart`, gezeichnete Pflanzen in `botanical.dart`
+- `lib/ui` Oberfläche, Farben in `theme.dart`, gezeichnete Pflanzen in `botanical.dart`, Bäume nach ihren Maßen in `tree_portrait.dart`
 - `lib/l10n` Englische Texte. Deutsch steht direkt im Code, ein Test meldet fehlende Übersetzungen
 - `supabase/migrations` Tabellen, Zugriffsregeln und Funktionen (PostgreSQL mit PostGIS)
 

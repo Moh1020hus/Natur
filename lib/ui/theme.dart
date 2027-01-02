@@ -88,18 +88,35 @@ final _darkScheme =
 ThemeData buildTheme(Brightness brightness) {
   final isLight = brightness == Brightness.light;
   final scheme = isLight ? _lightScheme : _darkScheme;
-  final base = ThemeData(colorScheme: scheme, fontFamily: 'Roboto');
-  TextStyle? bold(TextStyle? style) =>
-      style?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0);
-  final text = base.textTheme.copyWith(
-    displaySmall: bold(base.textTheme.displaySmall)?.copyWith(height: 1.1),
-    headlineSmall: bold(base.textTheme.headlineSmall),
-    titleLarge: bold(base.textTheme.titleLarge),
-    titleMedium: bold(base.textTheme.titleMedium),
-    titleSmall: bold(base.textTheme.titleSmall),
-    labelLarge: bold(base.textTheme.labelLarge),
+  final base = ThemeData(
+    colorScheme: scheme,
+    fontFamily: 'Gabarito',
+    fontFamilyFallback: const ['Roboto'],
   );
-  const buttonSize = Size(64, 48);
+  // Gabarito ist rund und kräftig wie die Illustrationen. Es läuft enger als
+  // Roboto, daher größere Stufen und ohne die Sperrung der Material-Vorgaben.
+  TextStyle? type(TextStyle? style, double size, double height, [int weight = 400]) =>
+      style?.copyWith(
+        fontSize: size,
+        height: height,
+        fontWeight: FontWeight.values[weight ~/ 100 - 1],
+        letterSpacing: size >= 28 ? -0.4 : 0,
+      );
+  final t = base.textTheme;
+  final text = t.copyWith(
+    displaySmall: type(t.displaySmall, 38, 1.05, 700),
+    headlineSmall: type(t.headlineSmall, 29, 1.12, 700),
+    titleLarge: type(t.titleLarge, 23, 1.2, 700),
+    titleMedium: type(t.titleMedium, 18, 1.3, 700),
+    titleSmall: type(t.titleSmall, 16, 1.3, 500),
+    bodyLarge: type(t.bodyLarge, 17, 1.4),
+    bodyMedium: type(t.bodyMedium, 15, 1.4),
+    bodySmall: type(t.bodySmall, 13.5, 1.4),
+    labelLarge: type(t.labelLarge, 16, 1.25, 500),
+    labelMedium: type(t.labelMedium, 13.5, 1.3, 500),
+    labelSmall: type(t.labelSmall, 12, 1.3),
+  );
+  const buttonSize = Size(64, 52);
   final field = OutlineInputBorder(
     borderRadius: BorderRadius.circular(16),
     borderSide: BorderSide(color: scheme.outline),
@@ -109,14 +126,11 @@ ThemeData buildTheme(Brightness brightness) {
     appBarTheme: AppBarTheme(
       backgroundColor: scheme.surface,
       scrolledUnderElevation: 0,
-      titleTextStyle: text.titleLarge?.copyWith(color: scheme.onSurface, fontSize: 22),
+      titleTextStyle: text.titleLarge?.copyWith(color: scheme.onSurface),
     ),
     // Himmelblaue Pille mit dunkler Schrift: Weiß wäre darauf schlecht lesbar.
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(
-        minimumSize: buttonSize,
-        textStyle: text.labelLarge?.copyWith(fontSize: 16),
-      ),
+      style: FilledButton.styleFrom(minimumSize: buttonSize, textStyle: text.labelLarge),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(minimumSize: buttonSize),
@@ -124,7 +138,7 @@ ThemeData buildTheme(Brightness brightness) {
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: scheme.primaryContainer,
       foregroundColor: scheme.onPrimaryContainer,
-      extendedTextStyle: text.labelLarge?.copyWith(fontSize: 16),
+      extendedTextStyle: text.labelLarge,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -140,6 +154,12 @@ ThemeData buildTheme(Brightness brightness) {
     navigationRailTheme: NavigationRailThemeData(
       backgroundColor: scheme.surfaceContainer,
       indicatorColor: scheme.secondaryContainer,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: scheme.surfaceContainerLow,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );

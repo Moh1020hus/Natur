@@ -19,6 +19,9 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks([
       'Roboto',
     ], await rootBundle.loadString('assets/fonts/LICENSE.txt'));
+    yield LicenseEntryWithLineBreaks([
+      'Gabarito',
+    ], await rootBundle.loadString('assets/fonts/Gabarito-OFL.txt'));
   });
   final Repository repository;
   if (Config.isDemo) {

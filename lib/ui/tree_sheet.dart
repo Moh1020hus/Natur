@@ -4,10 +4,12 @@ import '../app_state.dart';
 import '../data/repository.dart';
 import '../domain/models.dart';
 import '../l10n/l10n.dart';
+import 'botanical.dart';
 import 'care_request_page.dart';
 import 'common.dart';
 import 'feedback_page.dart';
 import 'photo_button.dart';
+import 'tree_portrait.dart';
 
 Future<void> showTreeSheet(BuildContext context, Tree tree) => showModalBottomSheet<void>(
   context: context,
@@ -92,25 +94,29 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
       controller: widget.controller,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
-        Text(context.tr(tree.species), style: text.headlineSmall),
-        Text(
-          context.tr('Erfasst von {name} am {date}', {
-            'name': context.tr(tree.createdBy),
-            'date': context.date(tree.createdAt),
-          }),
-          style: text.bodyMedium,
-        ),
+        _Header(tree),
         const SizedBox(height: 16),
-        if (details != null) ...[
-          if (details.photos.isEmpty)
-            Card.outlined(
-              margin: EdgeInsets.zero,
-              child: SizedBox(
-                height: 96,
-                child: Center(child: Text(context.tr('Noch kein Foto von diesem Baum'))),
+        Wrap(
+          spacing: 24,
+          runSpacing: 12,
+          children: [
+            _Fact(
+              context.tr('Krone'),
+              context.tr('ca. {n} m', {'n': tree.crownDiameterM}),
+            ),
+            if (tree.trunkGirthCm != null)
+              _Fact(context.tr('Stammumfang'), '${tree.trunkGirthCm} cm'),
+            if (state.fix != null)
+              _Fact(
+                context.tr('Entfernung'),
+                context.distance(tree.position.distanceTo(state.fix!.position)),
               ),
-            )
-          else
+            _Fact(context.tr('Standort'), context.coordinates(tree.position)),
+          ],
+        ),
+        if (details != null) ...[
+          const SizedBox(height: 20),
+          if (details.photos.isNotEmpty) ...[
             SizedBox(
               height: 180,
               child: ListView.separated(
@@ -118,7 +124,7 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
                 itemCount: details.photos.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (_, i) => ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                   child: _Photo(
                     details.photos[i],
                     label:
@@ -127,59 +133,17 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
                 ),
               ),
             ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: PhotoButton(
-              onPhoto: (photo) async {
-                await state.repository.addPhoto(tree.id, photo);
-                await _load();
-              },
-            ),
+            const SizedBox(height: 12),
+          ],
+          PhotoButton(
+            onPhoto: (photo) async {
+              await state.repository.addPhoto(tree.id, photo);
+              await _load();
+            },
           ),
         ],
         const SizedBox(height: 8),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: ConditionDot(tree.condition, size: 24),
-          title: Text(context.tr(tree.condition?.label ?? 'Ohne Bewertung')),
-          subtitle: Text(
-            context.tr('Mittel aus {count}', {
-              'count': countLabel(
-                tree.ratingCount,
-                context.tr('Bewertung'),
-                context.tr('Bewertungen'),
-              ),
-            }),
-          ),
-        ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.straighten),
-          title: Text(
-            [
-              context.tr('Krone ca. {n} m', {'n': tree.crownDiameterM}),
-              if (tree.trunkGirthCm != null)
-                context.tr('Stammumfang {n} cm', {'n': tree.trunkGirthCm!}),
-            ].join(', '),
-          ),
-        ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.place_outlined),
-          title: Text(context.coordinates(tree.position)),
-          subtitle: state.fix == null
-              ? null
-              : Text(
-                  context.tr('{distance} entfernt', {
-                    'distance': context.distance(
-                      tree.position.distanceTo(state.fix!.position),
-                    ),
-                  }),
-                ),
-        ),
-        const SizedBox(height: 8),
-        FilledButton.tonalIcon(
+        OutlinedButton.icon(
           onPressed: () => openForm(context, CareRequestPage(tree: tree)),
           icon: const Icon(Icons.handyman_outlined),
           label: Text(context.tr('Baumpflege anfragen')),
@@ -198,7 +162,7 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
           for (final r in details.ratings)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: ConditionDot(r.condition, size: 24),
+              leading: CrownMark(r.condition, size: 32),
               title: Text(context.tr(r.condition.label)),
               subtitle: Text(
                 [
@@ -214,6 +178,7 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
           ),
           const SizedBox(height: 8),
           ConditionPicker(
+            species: tree.species,
             value: _condition,
             onChanged: (v) => setState(() => _condition = v),
           ),
@@ -230,13 +195,122 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
           const SizedBox(height: 8),
           SubmitButton(label: context.tr('Bewertung speichern'), onSubmit: _rate),
         ],
-        const SizedBox(height: 8),
+        const SizedBox(height: 16),
+        Text(
+          context.tr('Erfasst von {name} am {date}', {
+            'name': context.tr(tree.createdBy),
+            'date': context.date(tree.createdAt),
+          }),
+          textAlign: TextAlign.center,
+          style: text.bodySmall,
+        ),
         TextButton.icon(
           onPressed: () => openForm(context, FeedbackPage.bug(tree: tree)),
           icon: const Icon(Icons.flag_outlined),
           label: Text(context.tr('Fehler in diesem Eintrag melden')),
         ),
       ],
+    );
+  }
+}
+
+/// Name und Zustand neben dem Baum, wie er in den Daten steht.
+class _Header extends StatelessWidget {
+  const _Header(this.tree);
+  final Tree tree;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final name = context.tr(tree.species);
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Stack(
+        children: [
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 44,
+            child: Botanical.bushes(),
+          ),
+          Positioned(
+            right: 8,
+            top: 12,
+            bottom: 0,
+            width: 156,
+            child: TreePortrait.of(tree),
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 212),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 168, 48),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(color: scheme.onSecondaryContainer),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        name.replaceFirst(' ', '\n'),
+                        semanticsLabel: name,
+                        style: text.displaySmall,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      context.tr(tree.condition?.label ?? 'Ohne Bewertung'),
+                      style: text.titleMedium,
+                    ),
+                    if (tree.ratingCount > 0)
+                      Text(
+                        context.tr('Mittel aus {count}', {
+                          'count': countLabel(
+                            tree.ratingCount,
+                            context.tr('Bewertung'),
+                            context.tr('Bewertungen'),
+                          ),
+                        }),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact(this.label, this.value);
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: text.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          Text(value, style: text.titleSmall),
+        ],
+      ),
     );
   }
 }
