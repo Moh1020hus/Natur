@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config.dart';
 import 'data/location.dart';
@@ -10,6 +11,21 @@ class AppState extends ChangeNotifier {
   AppState(this.repository, this.location);
   final Repository repository;
   final LocationService location;
+
+  static const _languageKey = 'language';
+
+  /// Selbst gewählte Sprache. Null heißt: Sprache des Geräts.
+  String? language;
+
+  Future<void> restoreLanguage() async {
+    language = (await SharedPreferences.getInstance()).getString(_languageKey);
+  }
+
+  Future<void> setLanguage(String value) async {
+    language = value;
+    notifyListeners();
+    await (await SharedPreferences.getInstance()).setString(_languageKey, value);
+  }
 
   UserProfile? user;
   UserStats? stats;

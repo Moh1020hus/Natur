@@ -10,8 +10,8 @@ import '../app_state.dart';
 import '../config.dart';
 import '../data/repository.dart';
 import '../domain/models.dart';
+import '../l10n/l10n.dart';
 import 'common.dart';
-import 'login_page.dart';
 import 'theme.dart';
 
 LatLng _latLng(GeoPoint p) => LatLng(p.lat, p.lon);
@@ -101,14 +101,14 @@ class MapViewState extends State<MapView> {
                     point: _latLng(fix.position),
                     radius: fix.accuracyM,
                     useRadiusInMeter: true,
-                    color: Colors.blue.withValues(alpha: 0.12),
-                    borderColor: Colors.blue.withValues(alpha: 0.4),
+                    color: scheme.primary.withValues(alpha: 0.12),
+                    borderColor: scheme.primary.withValues(alpha: 0.4),
                     borderStrokeWidth: 1,
                   ),
                   CircleMarker(
                     point: _latLng(fix.position),
                     radius: 7,
-                    color: Colors.blue,
+                    color: scheme.primary,
                     borderColor: Colors.white,
                     borderStrokeWidth: 2,
                   ),
@@ -136,7 +136,7 @@ class MapViewState extends State<MapView> {
             spacing: 8,
             children: [
               IconButton.filledTonal(
-                tooltip: 'Mein Standort',
+                tooltip: context.tr('Mein Standort'),
                 onPressed: _locating ? null : _locate,
                 icon: _locating
                     ? const SizedBox.square(
@@ -146,12 +146,12 @@ class MapViewState extends State<MapView> {
                     : const Icon(Icons.my_location),
               ),
               IconButton.filledTonal(
-                tooltip: 'Hineinzoomen',
+                tooltip: context.tr('Hineinzoomen'),
                 onPressed: () => _zoom(1),
                 icon: const Icon(Icons.add),
               ),
               IconButton.filledTonal(
-                tooltip: 'Herauszoomen',
+                tooltip: context.tr('Herauszoomen'),
                 onPressed: () => _zoom(-1),
                 icon: const Icon(Icons.remove),
               ),
@@ -202,14 +202,15 @@ class _CrownLayer extends StatelessWidget {
       height: tap,
       child: Semantics(
         button: true,
-        label: '${tree.species}, ${tree.condition?.label ?? 'ohne Bewertung'}',
+        label:
+            '${context.tr(tree.species)}, ${context.tr(tree.condition?.label ?? 'ohne Bewertung')}',
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => onOpen(tree),
           child: Center(
             child: SizedBox.square(
               dimension: size,
-              child: CrownCircle(color: conditionColor(context, tree.condition)),
+              child: _CrownCircle(color: conditionColor(context, tree.condition)),
             ),
           ),
         ),
@@ -267,7 +268,10 @@ class _LegendState extends State<_Legend> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Zustand', style: Theme.of(context).textTheme.labelLarge),
+                Text(
+                  context.tr('Zustand'),
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
                 Icon(_open ? Icons.expand_less : Icons.expand_more, size: 20),
               ],
             ),
@@ -276,7 +280,7 @@ class _LegendState extends State<_Legend> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 8,
-                  children: [ConditionDot(c), Text(c.label)],
+                  children: [ConditionDot(c), Text(context.tr(c.label))],
                 ),
           ],
         ),
@@ -299,9 +303,31 @@ class _ErrorCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(state.treesError!),
-          TextButton(onPressed: state.loadTrees, child: const Text('Erneut laden')),
+          Text(context.tr(state.treesError!)),
+          TextButton(onPressed: state.loadTrees, child: Text(context.tr('Erneut laden'))),
         ],
+      ),
+    ),
+  );
+}
+
+/// Halbtransparente Krone mit Stamm in der Mitte.
+class _CrownCircle extends StatelessWidget {
+  const _CrownCircle({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: color.withValues(alpha: 0.7),
+      border: Border.all(color: color, width: 2),
+    ),
+    child: Center(
+      child: Container(
+        width: 5,
+        height: 5,
+        decoration: const BoxDecoration(shape: BoxShape.circle, color: Palette.slateDeep),
       ),
     ),
   );

@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../data/demo_repository.dart';
-import '../domain/models.dart';
 import '../domain/validators.dart';
+import '../l10n/l10n.dart';
+import 'botanical.dart';
 import 'common.dart';
 import 'legal_page.dart';
 import 'theme.dart';
@@ -51,133 +52,189 @@ class _LoginPageState extends State<LoginPage> {
     setState(() => _register = false);
     showMessage(
       context,
-      'Fast fertig: Bestätige deine E-Mail-Adresse und logge dich ein.',
+      context.tr('Fast fertig: Bestätige deine E-Mail-Adresse und logge dich ein.'),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 840;
+    return Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Botanical.scene(
+            horizon: wide ? size.height * 0.72 : 262,
+            treeX: wide ? 0.27 : 0.3,
+          ),
+          SafeArea(
+            child: wide
+                ? Align(
+                    alignment: const Alignment(0.6, 0),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: _card(context),
+                    ),
+                  )
+                // Auf dem Handy scrollt die Kopfzeile mit, damit sie antippbar bleibt.
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.only(bottom: 40),
+                    child: Column(
+                      children: [
+                        const SizedBox(
+                          height: 236,
+                          child: Align(alignment: Alignment.topCenter, child: _Header()),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: _card(context),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+          if (wide)
+            const SafeArea(
+              child: Align(alignment: Alignment.topCenter, child: _Header()),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final isDemo = AppScope.of(context).repository.isDemo;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _form,
-                child: AutofillGroup(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 440),
+      child: Card(
+        elevation: 3,
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Form(
+            key: _form,
+            child: AutofillGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    context.tr('Lerne die Bäume vor deiner Tür kennen'),
+                    style: text.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    context.tr(
+                      'Erfasse sie auf der Karte, fotografiere sie und halte fest, wie es ihnen geht.',
+                    ),
+                    style: text.bodyLarge,
+                  ),
+                  const SizedBox(height: 24),
+                  SegmentedButton<bool>(
+                    segments: [
+                      ButtonSegment(value: false, label: Text(context.tr('Einloggen'))),
+                      ButtonSegment(value: true, label: Text(context.tr('Registrieren'))),
+                    ],
+                    selected: {_register},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (s) => setState(() => _register = s.first),
+                  ),
+                  const SizedBox(height: 20),
+                  if (_register) ...[
+                    TextFormField(
+                      key: const Key('pseudonym'),
+                      controller: _pseudonym,
+                      validator: context.check(validatePseudonym),
+                      autofillHints: const [AutofillHints.newUsername],
+                      decoration: InputDecoration(
+                        labelText: context.tr('Pseudonym'),
+                        helperText: context.tr(
+                          'Nur dein Pseudonym ist für andere sichtbar.',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  TextFormField(
+                    key: const Key('email'),
+                    controller: _email,
+                    validator: context.check(validateEmail),
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    decoration: InputDecoration(labelText: context.tr('E-Mail')),
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    key: const Key('password'),
+                    controller: _password,
+                    validator: _register
+                        ? context.check(validateNewPassword)
+                        : (v) => (v ?? '').isEmpty
+                              ? context.tr('Gib dein Kennwort ein')
+                              : null,
+                    obscureText: _hidePassword,
+                    autofillHints: [
+                      _register ? AutofillHints.newPassword : AutofillHints.password,
+                    ],
+                    decoration: InputDecoration(
+                      labelText: context.tr('Kennwort'),
+                      helperText: _register ? context.tr('Mindestens 8 Zeichen') : null,
+                      suffixIcon: IconButton(
+                        tooltip: _hidePassword
+                            ? context.tr('Kennwort anzeigen')
+                            : context.tr('Kennwort verbergen'),
+                        icon: Icon(
+                          _hidePassword ? Icons.visibility : Icons.visibility_off,
+                        ),
+                        onPressed: () => setState(() => _hidePassword = !_hidePassword),
+                      ),
+                    ),
+                  ),
+                  if (_register) ...[
+                    const SizedBox(height: 8),
+                    ConsentField(
+                      text: context.tr(
+                        'Ich habe die Datenschutzhinweise gelesen und stimme der Verarbeitung meiner Daten zu.',
+                      ),
+                      errorText: context.tr('Bitte stimme den Datenschutzhinweisen zu.'),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  SubmitButton(
+                    key: ValueKey(_register),
+                    label: _register
+                        ? context.tr('Konto erstellen')
+                        : context.tr('Einloggen'),
+                    onSubmit: _submit,
+                  ),
+                  if (isDemo && !_register) ...[
+                    const SizedBox(height: 8),
+                    FilledButton.tonal(
+                      onPressed: () {
+                        _email.text = demoEmail;
+                        _password.text = demoPassword;
+                      },
+                      child: Text(context.tr('Demo-Zugang ausfüllen')),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      context.tr(
+                        'Demo mit Beispieldaten. Nach dem Neuladen ist alles zurückgesetzt.',
+                      ),
+                      style: text.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  const Wrap(
+                    alignment: WrapAlignment.center,
                     children: [
-                      const _Crowns(),
-                      const SizedBox(height: 16),
-                      Text('Kronendach', style: text.displaySmall),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Bäume in deiner Nachbarschaft erfassen, fotografieren und ihren Zustand dokumentieren.',
-                        style: text.bodyLarge,
-                      ),
-                      const SizedBox(height: 24),
-                      SegmentedButton<bool>(
-                        segments: const [
-                          ButtonSegment(value: false, label: Text('Einloggen')),
-                          ButtonSegment(value: true, label: Text('Registrieren')),
-                        ],
-                        selected: {_register},
-                        showSelectedIcon: false,
-                        onSelectionChanged: (s) => setState(() => _register = s.first),
-                      ),
-                      const SizedBox(height: 20),
-                      if (_register) ...[
-                        TextFormField(
-                          key: const Key('pseudonym'),
-                          controller: _pseudonym,
-                          validator: validatePseudonym,
-                          autofillHints: const [AutofillHints.newUsername],
-                          decoration: const InputDecoration(
-                            labelText: 'Pseudonym',
-                            helperText: 'Nur dein Pseudonym ist für andere sichtbar.',
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      TextFormField(
-                        key: const Key('email'),
-                        controller: _email,
-                        validator: validateEmail,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        decoration: const InputDecoration(labelText: 'E-Mail'),
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        key: const Key('password'),
-                        controller: _password,
-                        validator: _register
-                            ? validateNewPassword
-                            : (v) => (v ?? '').isEmpty ? 'Gib dein Kennwort ein' : null,
-                        obscureText: _hidePassword,
-                        autofillHints: [
-                          _register ? AutofillHints.newPassword : AutofillHints.password,
-                        ],
-                        decoration: InputDecoration(
-                          labelText: 'Kennwort',
-                          helperText: _register ? 'Mindestens 8 Zeichen' : null,
-                          suffixIcon: IconButton(
-                            tooltip: _hidePassword
-                                ? 'Kennwort anzeigen'
-                                : 'Kennwort verbergen',
-                            icon: Icon(
-                              _hidePassword ? Icons.visibility : Icons.visibility_off,
-                            ),
-                            onPressed: () =>
-                                setState(() => _hidePassword = !_hidePassword),
-                          ),
-                        ),
-                      ),
-                      if (_register) ...[
-                        const SizedBox(height: 8),
-                        ConsentField(
-                          text: 'Ich habe die Datenschutzhinweise gelesen und stimme der Verarbeitung meiner Daten zu.',
-                          errorText: 'Bitte stimme den Datenschutzhinweisen zu.',
-                        ),
-                      ],
-                      const SizedBox(height: 20),
-                      SubmitButton(
-                        key: ValueKey(_register),
-                        label: _register ? 'Konto erstellen' : 'Einloggen',
-                        onSubmit: _submit,
-                      ),
-                      if (isDemo && !_register) ...[
-                        const SizedBox(height: 8),
-                        FilledButton.tonal(
-                          onPressed: () {
-                            _email.text = demoEmail;
-                            _password.text = demoPassword;
-                          },
-                          child: const Text('Demo-Zugang ausfüllen'),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Demo mit Beispieldaten. Nach dem Neuladen ist alles zurückgesetzt.',
-                          style: text.bodySmall,
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      const Wrap(
-                        alignment: WrapAlignment.center,
-                        children: [
-                          _LegalButton(LegalPage.privacy()),
-                          _LegalButton(LegalPage.imprint()),
-                        ],
-                      ),
+                      _LegalButton(LegalPage.privacy()),
+                      _LegalButton(LegalPage.imprint()),
                     ],
                   ),
-                ),
+                ],
               ),
             ),
           ),
@@ -185,6 +242,28 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
+}
+
+/// Wortmarke links, Sprachwechsel rechts auf dem dunklen Kronendach.
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 12, 12, 0),
+    child: Row(
+      children: [
+        const Expanded(child: BrandMark()),
+        TextButton.icon(
+          style: TextButton.styleFrom(foregroundColor: Palette.mist),
+          onPressed: () =>
+              AppScope.read(context).setLanguage(context.isEnglish ? 'de' : 'en'),
+          icon: const Icon(Icons.translate),
+          label: Text(context.isEnglish ? 'Deutsch' : 'English'),
+        ),
+      ],
+    ),
+  );
 }
 
 class _LegalButton extends StatelessWidget {
@@ -195,68 +274,6 @@ class _LegalButton extends StatelessWidget {
   Widget build(BuildContext context) => TextButton(
     onPressed: () =>
         Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page)),
-    child: Text(page.title),
-  );
-}
-
-/// Baumkronen von oben, wie auf der Karte.
-class _Crowns extends StatelessWidget {
-  const _Crowns();
-
-  static const _circles = [
-    (70.0, 95.0, 46.0, Condition.vital),
-    (140.0, 70.0, 34.0, Condition.light),
-    (190.0, 110.0, 40.0, Condition.vital),
-    (250.0, 78.0, 28.0, Condition.medium),
-    (300.0, 105.0, 44.0, Condition.light),
-    (118.0, 128.0, 22.0, Condition.severe),
-    (350.0, 70.0, 24.0, Condition.vital),
-  ];
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: AspectRatio(
-      aspectRatio: 400 / 155,
-      child: FittedBox(
-        child: SizedBox(
-          width: 400,
-          height: 155,
-          child: Stack(
-            children: [
-              for (final (x, y, r, condition) in _circles)
-                Positioned(
-                  left: x - r,
-                  top: y - r,
-                  width: 2 * r,
-                  height: 2 * r,
-                  child: CrownCircle(color: conditionColor(context, condition)),
-                ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// Halbtransparente Krone mit Stamm in der Mitte.
-class CrownCircle extends StatelessWidget {
-  const CrownCircle({super.key, required this.color});
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: color.withValues(alpha: 0.55),
-      border: Border.all(color: color, width: 2),
-    ),
-    child: Center(
-      child: Container(
-        width: 5,
-        height: 5,
-        decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black87),
-      ),
-    ),
+    child: Text(context.tr(page.title)),
   );
 }

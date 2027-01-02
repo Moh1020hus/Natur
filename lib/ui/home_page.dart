@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../domain/models.dart';
+import '../l10n/l10n.dart';
 import 'add_tree_page.dart';
 import 'common.dart';
 import 'list_view.dart';
@@ -45,12 +46,19 @@ class _HomePageState extends State<HomePage> {
     showMessage(
       context,
       result.failedPhotos == 0
-          ? 'Baum gespeichert'
-          : 'Baum gespeichert, aber ${countLabel(result.failedPhotos)} nicht hochgeladen. Ergänze sie beim Baum.',
+          ? context.tr('Baum gespeichert')
+          : result.failedPhotos == 1
+          ? context.tr(
+              'Baum gespeichert, aber 1 Foto nicht hochgeladen. Ergänze es beim Baum.',
+            )
+          : context.tr(
+              context.tr(
+                'Baum gespeichert, aber {n} Fotos nicht hochgeladen. Ergänze sie beim Baum.',
+              ),
+              {'n': result.failedPhotos},
+            ),
     );
   }
-
-  static String countLabel(int n) => n == 1 ? '1 Foto' : '$n Fotos';
 
   void _openTree(Tree tree) => showTreeSheet(context, tree);
 
@@ -68,7 +76,7 @@ class _HomePageState extends State<HomePage> {
     final fab = FloatingActionButton.extended(
       onPressed: _addTree,
       icon: const Icon(Icons.add),
-      label: const Text('Baum erfassen'),
+      label: Text(context.tr('Baum erfassen')),
     );
     return Scaffold(
       body: SafeArea(
@@ -85,7 +93,7 @@ class _HomePageState extends State<HomePage> {
                         NavigationRailDestination(
                           icon: Icon(icon),
                           selectedIcon: Icon(selected),
-                          label: Text(label),
+                          label: Text(context.tr(label)),
                         ),
                     ],
                   ),
@@ -105,7 +113,7 @@ class _HomePageState extends State<HomePage> {
                   NavigationDestination(
                     icon: Icon(icon),
                     selectedIcon: Icon(selected),
-                    label: label,
+                    label: context.tr(label),
                   ),
               ],
             ),

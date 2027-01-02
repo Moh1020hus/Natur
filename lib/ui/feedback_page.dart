@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../domain/models.dart';
 import '../domain/validators.dart';
+import '../l10n/l10n.dart';
 import 'common.dart';
 
 /// Lob und Kritik oder Fehlermeldung, wahlweise zu einem bestimmten Baum.
@@ -51,35 +52,47 @@ class _FeedbackPageState extends State<FeedbackPage> {
       treeId: widget.tree?.id,
     );
     if (!mounted) return;
-    Navigator.pop(context, 'Danke, deine Nachricht ist angekommen.');
+    Navigator.pop(context, context.tr('Danke, deine Nachricht ist angekommen.'));
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.isBug ? 'Fehler melden' : 'Feedback geben')),
+    appBar: AppBar(
+      title: Text(
+        widget.isBug ? context.tr('Fehler melden') : context.tr('Feedback geben'),
+      ),
+    ),
     body: Form(
       key: _form,
       child: PageBody(
         children: [
           if (widget.tree != null) ...[
-            Text('Betrifft: ${widget.tree!.species}'),
+            Text(
+              context.tr('Betrifft: {species}', {
+                'species': context.tr(widget.tree!.species),
+              }),
+            ),
             const SizedBox(height: 16),
           ],
           if (widget.isBug)
             DropdownButtonFormField<String>(
               initialValue: _category,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Art des Fehlers'),
+              decoration: InputDecoration(labelText: context.tr('Art des Fehlers')),
               items: [
-                for (final c in _categories) DropdownMenuItem(value: c, child: Text(c)),
+                for (final c in _categories)
+                  DropdownMenuItem(value: c, child: Text(context.tr(c))),
               ],
               onChanged: (v) => _category = v!,
             )
           else
             SegmentedButton<FeedbackKind>(
-              segments: const [
-                ButtonSegment(value: FeedbackKind.praise, label: Text('Lob')),
-                ButtonSegment(value: FeedbackKind.criticism, label: Text('Kritik')),
+              segments: [
+                ButtonSegment(value: FeedbackKind.praise, label: Text(context.tr('Lob'))),
+                ButtonSegment(
+                  value: FeedbackKind.criticism,
+                  label: Text(context.tr('Kritik')),
+                ),
               ],
               selected: {_kind},
               onSelectionChanged: (s) => setState(() => _kind = s.first),
@@ -90,14 +103,16 @@ class _FeedbackPageState extends State<FeedbackPage> {
             maxLength: 1000,
             minLines: 4,
             maxLines: 8,
-            validator: validateMessage,
+            validator: context.check(validateMessage),
             decoration: InputDecoration(
-              labelText: widget.isBug ? 'Was ist passiert?' : 'Deine Nachricht',
+              labelText: widget.isBug
+                  ? context.tr('Was ist passiert?')
+                  : context.tr('Deine Nachricht'),
               alignLabelWithHint: true,
             ),
           ),
           const SizedBox(height: 8),
-          SubmitButton(label: 'Senden', onSubmit: _send),
+          SubmitButton(label: context.tr('Senden'), onSubmit: _send),
         ],
       ),
     ),

@@ -12,6 +12,7 @@ MVP als Web-App im Stil von Material 3, installierbar auf dem Startbildschirm.
 - Baum erfassen in drei Schritten: GPS-Prüfung, Fotos, Angaben
 - Bewertungen mit Mittelwert, weitere Fotos, Fehler in Einträgen melden
 - Baumpflege anfragen: Formular mit Einwilligung, der Betreiber leitet Anfragen von Hand weiter
+- Deutsch und Englisch: folgt der Gerätesprache, umschaltbar auf der Anmeldeseite und im Profil
 - Feedback, Weiterempfehlen, Datenschutz, Impressum
 
 Noch nicht enthalten: Swipe-Funktion, Benutzer-Matching, „Kennwort vergessen“, Verwaltungsoberfläche.
@@ -101,7 +102,8 @@ Fotos liegen unter `<Projekt-URL>/storage/v1/object/public/tree-photos/<Pfad>`.
 
 - `lib/domain` Modelle und Prüfregeln
 - `lib/data` Schnittstelle `Repository` mit zwei Umsetzungen: Demo und Supabase
-- `lib/ui` Oberfläche
+- `lib/ui` Oberfläche, Farben in `theme.dart`, gezeichnete Pflanzen in `botanical.dart`
+- `lib/l10n` Englische Texte. Deutsch steht direkt im Code, ein Test meldet fehlende Übersetzungen
 - `supabase/migrations` Tabellen, Zugriffsregeln und Funktionen (PostgreSQL mit PostGIS)
 
 Ein Spring-Boot-Backend lässt sich später als dritte Umsetzung von `Repository` anbinden.

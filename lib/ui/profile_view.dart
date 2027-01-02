@@ -5,8 +5,9 @@ import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
 import '../data/repository.dart';
-import '../domain/format.dart';
 import '../domain/validators.dart';
+import '../l10n/l10n.dart';
+import 'botanical.dart';
 import 'common.dart';
 import 'feedback_page.dart';
 import 'legal_page.dart';
@@ -18,8 +19,9 @@ class ProfileView extends StatelessWidget {
       Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
 
   Future<void> _share(BuildContext context) async {
-    const text =
-        'Ich erfasse mit Kronendach die Bäume in unserer Nachbarschaft. Mach mit:';
+    final text = context.tr(
+      'Ich erfasse mit Kronendach die Bäume in unserer Nachbarschaft. Mach mit:',
+    );
     final message = kIsWeb ? '$text ${Uri.base.removeFragment()}' : text;
     try {
       await SharePlus.instance.share(
@@ -29,7 +31,7 @@ class ProfileView extends StatelessWidget {
       // Viele Desktop-Browser können nicht teilen.
       await Clipboard.setData(ClipboardData(text: message));
       if (context.mounted) {
-        showMessage(context, 'Einladung in die Zwischenablage kopiert');
+        showMessage(context, context.tr('Einladung in die Zwischenablage kopiert'));
       }
     }
   }
@@ -52,83 +54,130 @@ class ProfileView extends StatelessWidget {
     final stats = state.stats;
     final error = Theme.of(context).colorScheme.error;
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil')),
+      appBar: AppBar(title: Text(context.tr('Profil'))),
       body: PageBody(
+        bushes: false,
         children: [
-          Card.filled(
+          Card(
+            elevation: 1,
             margin: EdgeInsets.zero,
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(16),
-              leading: CircleAvatar(
-                radius: 28,
-                child: Text(user.pseudonym.characters.first.toUpperCase()),
-              ),
-              title: Text(user.pseudonym, style: Theme.of(context).textTheme.titleLarge),
-              subtitle: Text(
-                stats == null
-                    ? ''
-                    : '${countLabel(stats.trees, 'Baum', 'Bäume')} erfasst · '
-                          '${countLabel(stats.ratings, 'Bewertung', 'Bewertungen')}',
-              ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                ColoredBox(
+                  color: Theme.of(context).colorScheme.secondaryContainer,
+                  child: const SizedBox(height: 148, child: Botanical.banner()),
+                ),
+                ListTile(
+                  contentPadding: const EdgeInsets.all(16),
+                  leading: CircleAvatar(
+                    radius: 28,
+                    backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                    child: Text(
+                      user.pseudonym.characters.first.toUpperCase(),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    user.pseudonym,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  subtitle: Text(
+                    stats == null
+                        ? ''
+                        : context.tr('{trees} erfasst, {ratings}', {
+                            'trees': countLabel(
+                              stats.trees,
+                              context.tr('Baum'),
+                              context.tr('Bäume'),
+                            ),
+                            'ratings': countLabel(
+                              stats.ratings,
+                              context.tr('Bewertung'),
+                              context.tr('Bewertungen'),
+                            ),
+                          }),
+                  ),
+                ),
+              ],
             ),
           ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'Andere sehen nur dein Pseudonym. Deine E-Mail-Adresse (${user.email}) bleibt privat.',
+              context.tr(
+                'Andere sehen nur dein Pseudonym. Deine E-Mail-Adresse ({email}) bleibt privat.',
+                {'email': user.email},
+              ),
             ),
           ),
           ListTile(
             leading: const Icon(Icons.badge_outlined),
-            title: const Text('Pseudonym ändern'),
+            title: Text(context.tr('Pseudonym ändern')),
             onTap: () => _showForm(context, const _PseudonymForm()),
           ),
           ListTile(
             leading: const Icon(Icons.lock_outline),
-            title: const Text('Kennwort ändern'),
+            title: Text(context.tr('Kennwort ändern')),
             onTap: () => _showForm(context, const _PasswordForm()),
           ),
           ListTile(
+            leading: const Icon(Icons.translate),
+            title: Text(context.tr('Sprache')),
+            trailing: SegmentedButton<String>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: 'de', label: Text('Deutsch')),
+                ButtonSegment(value: 'en', label: Text('English')),
+              ],
+              selected: {context.language},
+              onSelectionChanged: (s) => state.setLanguage(s.first),
+            ),
+          ),
+          ListTile(
             leading: const Icon(Icons.share_outlined),
-            title: const Text('App weiterempfehlen'),
+            title: Text(context.tr('App weiterempfehlen')),
             onTap: () => _share(context),
           ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.thumbs_up_down_outlined),
-            title: const Text('Feedback geben'),
-            subtitle: const Text('Lob oder Kritik'),
+            title: Text(context.tr('Feedback geben')),
+            subtitle: Text(context.tr('Lob oder Kritik')),
             onTap: () => openForm(context, const FeedbackPage.feedback()),
           ),
           ListTile(
             leading: const Icon(Icons.bug_report_outlined),
-            title: const Text('Fehler melden'),
+            title: Text(context.tr('Fehler melden')),
             onTap: () => openForm(context, const FeedbackPage.bug()),
           ),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
-            title: const Text('Datenschutz'),
+            title: Text(context.tr('Datenschutz')),
             onTap: () => _open(context, const LegalPage.privacy()),
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),
-            title: const Text('Impressum'),
+            title: Text(context.tr('Impressum')),
             onTap: () => _open(context, const LegalPage.imprint()),
           ),
           ListTile(
             leading: const Icon(Icons.description_outlined),
-            title: const Text('Lizenzen'),
+            title: Text(context.tr('Lizenzen')),
             onTap: () => showLicensePage(context: context, applicationName: 'Kronendach'),
           ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout),
-            title: const Text('Ausloggen'),
+            title: Text(context.tr('Ausloggen')),
             onTap: () => _signOut(context),
           ),
           ListTile(
             leading: const Icon(Icons.delete_outline),
-            title: const Text('Konto löschen'),
+            title: Text(context.tr('Konto löschen')),
             iconColor: error,
             textColor: error,
             onTap: () => _showForm(context, const _DeleteAccountForm()),
@@ -170,7 +219,10 @@ class _DialogLayout extends StatelessWidget {
       Text(title, style: Theme.of(context).textTheme.headlineSmall),
       ...children,
       SubmitButton(label: action, onSubmit: onSubmit),
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(context.tr('Abbrechen')),
+      ),
     ],
   );
 }
@@ -197,7 +249,7 @@ class _PseudonymFormState extends State<_PseudonymForm> {
     state.setUser(await state.repository.changePseudonym(_name.text));
     state.loadTrees();
     if (!mounted) return;
-    showMessage(context, 'Pseudonym gespeichert');
+    showMessage(context, context.tr('Pseudonym gespeichert'));
     Navigator.pop(context);
   }
 
@@ -205,14 +257,14 @@ class _PseudonymFormState extends State<_PseudonymForm> {
   Widget build(BuildContext context) => Form(
     key: _form,
     child: _DialogLayout(
-      title: 'Pseudonym ändern',
-      action: 'Speichern',
+      title: context.tr('Pseudonym ändern'),
+      action: context.tr('Speichern'),
       onSubmit: _submit,
       children: [
         TextFormField(
           controller: _name,
-          validator: validatePseudonym,
-          decoration: const InputDecoration(labelText: 'Neues Pseudonym'),
+          validator: context.check(validatePseudonym),
+          decoration: InputDecoration(labelText: context.tr('Neues Pseudonym')),
         ),
       ],
     ),
@@ -243,7 +295,7 @@ class _PasswordFormState extends State<_PasswordForm> {
     if (!_form.currentState!.validate()) return;
     await AppScope.read(context).repository.changePassword(_current.text, _next.text);
     if (!mounted) return;
-    showMessage(context, 'Kennwort geändert');
+    showMessage(context, context.tr('Kennwort geändert'));
     Navigator.pop(context);
   }
 
@@ -251,35 +303,40 @@ class _PasswordFormState extends State<_PasswordForm> {
   Widget build(BuildContext context) => Form(
     key: _form,
     child: _DialogLayout(
-      title: 'Kennwort ändern',
-      action: 'Kennwort ändern',
+      title: context.tr('Kennwort ändern'),
+      action: context.tr('Kennwort ändern'),
       onSubmit: _submit,
       children: [
         TextFormField(
           controller: _current,
           obscureText: true,
           autofillHints: const [AutofillHints.password],
-          decoration: const InputDecoration(labelText: 'Aktuelles Kennwort'),
-          validator: (v) => (v ?? '').isEmpty ? 'Gib dein aktuelles Kennwort ein' : null,
+          decoration: InputDecoration(labelText: context.tr('Aktuelles Kennwort')),
+          validator: (v) =>
+              (v ?? '').isEmpty ? context.tr('Gib dein aktuelles Kennwort ein') : null,
         ),
         TextFormField(
           controller: _next,
           obscureText: true,
           autofillHints: const [AutofillHints.newPassword],
-          decoration: const InputDecoration(
-            labelText: 'Neues Kennwort',
-            helperText: 'Mindestens 8 Zeichen',
+          decoration: InputDecoration(
+            labelText: context.tr('Neues Kennwort'),
+            helperText: context.tr('Mindestens 8 Zeichen'),
           ),
           validator: (v) =>
               validateNewPassword(v) ??
-              (v == _current.text ? 'Muss sich vom aktuellen unterscheiden' : null),
+              (v == _current.text
+                  ? context.tr('Muss sich vom aktuellen unterscheiden')
+                  : null),
         ),
         TextFormField(
           controller: _repeat,
           obscureText: true,
           autofillHints: const [AutofillHints.newPassword],
-          decoration: const InputDecoration(labelText: 'Neues Kennwort wiederholen'),
-          validator: (v) => v == _next.text ? null : 'Stimmt nicht überein',
+          decoration: InputDecoration(
+            labelText: context.tr('Neues Kennwort wiederholen'),
+          ),
+          validator: (v) => v == _next.text ? null : context.tr('Stimmt nicht überein'),
         ),
       ],
     ),
@@ -299,13 +356,14 @@ class _DeleteAccountForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _DialogLayout(
-    title: 'Konto löschen?',
-    action: 'Endgültig löschen',
+    title: context.tr('Konto löschen?'),
+    action: context.tr('Endgültig löschen'),
     onSubmit: () => _submit(context),
-    children: const [
+    children: [
       Text(
-        'E-Mail, Pseudonym, Feedback und Anfragen werden gelöscht. Deine Bäume, Fotos und Bewertungen '
-        'bleiben ohne Bezug zu dir erhalten. Das lässt sich nicht rückgängig machen.',
+        context.tr(
+          'E-Mail, Pseudonym, Feedback und Anfragen werden gelöscht. Deine Bäume, Fotos und Bewertungen bleiben ohne Bezug zu dir erhalten. Das lässt sich nicht rückgängig machen.',
+        ),
       ),
     ],
   );

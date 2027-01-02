@@ -5,6 +5,7 @@ import 'package:kronendach/data/location.dart';
 import 'package:kronendach/domain/models.dart';
 import 'package:kronendach/main.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _FixedLocation implements LocationService {
   @override
@@ -14,7 +15,10 @@ class _FixedLocation implements LocationService {
 void main() {
   late AppState state;
 
-  Future<void> start(WidgetTester tester) async {
+  Future<void> start(WidgetTester tester, {String device = 'de'}) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.platformDispatcher.localesTestValue = [Locale(device)];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     tester.view.physicalSize = const Size(412, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -106,5 +110,22 @@ void main() {
     expect(find.text('Anfrage senden'), findsNothing);
     // Muss über dem Baum-Blatt liegen, nicht dahinter.
     expect(find.textContaining('Anfrage gesendet').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('folgt der Gerätesprache und lässt sich umschalten', (tester) async {
+    await start(tester, device: 'fr');
+    expect(find.text('Log in'), findsWidgets);
+    await tester.enterText(find.byKey(const Key('email')), 'x@example.de');
+    await tester.enterText(find.byKey(const Key('password')), 'falsch');
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await settle(tester);
+    expect(find.text('Email or password is wrong.'), findsOneWidget);
+
+    await tester.tap(find.text('Deutsch'));
+    await settle(tester);
+    expect(find.text('E-Mail oder Kennwort stimmt nicht.'), findsOneWidget);
+    expect(find.text('x@example.de'), findsOneWidget);
+    final saved = await SharedPreferences.getInstance();
+    expect(saved.getString('language'), 'de');
   });
 }

@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../data/repository.dart';
-import '../domain/format.dart';
 import '../domain/models.dart';
+import '../l10n/l10n.dart';
 import 'care_request_page.dart';
 import 'common.dart';
 import 'feedback_page.dart';
@@ -76,7 +76,7 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
     final state = AppScope.read(context);
     await state.repository.rateTree(widget.tree.id, _condition!, _comment.text);
     await Future.wait([_load(), state.loadTrees()]);
-    if (mounted) showMessage(context, 'Bewertung gespeichert');
+    if (mounted) showMessage(context, context.tr('Bewertung gespeichert'));
   }
 
   @override
@@ -92,19 +92,22 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
       controller: widget.controller,
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       children: [
-        Text(tree.species, style: text.headlineSmall),
+        Text(context.tr(tree.species), style: text.headlineSmall),
         Text(
-          'Erfasst von ${tree.createdBy} am ${formatDate(tree.createdAt)}',
+          context.tr('Erfasst von {name} am {date}', {
+            'name': context.tr(tree.createdBy),
+            'date': context.date(tree.createdAt),
+          }),
           style: text.bodyMedium,
         ),
         const SizedBox(height: 16),
         if (details != null) ...[
           if (details.photos.isEmpty)
-            const Card.outlined(
+            Card.outlined(
               margin: EdgeInsets.zero,
               child: SizedBox(
                 height: 96,
-                child: Center(child: Text('Noch kein Foto von diesem Baum')),
+                child: Center(child: Text(context.tr('Noch kein Foto von diesem Baum'))),
               ),
             )
           else
@@ -118,7 +121,8 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
                   borderRadius: BorderRadius.circular(12),
                   child: _Photo(
                     details.photos[i],
-                    label: '${tree.species}, Foto ${i + 1}',
+                    label:
+                        '${context.tr(tree.species)}, ${context.tr('Foto {n}', {'n': i + 1})}',
                   ),
                 ),
               ),
@@ -138,9 +142,15 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: ConditionDot(tree.condition, size: 24),
-          title: Text(tree.condition?.label ?? 'Ohne Bewertung'),
+          title: Text(context.tr(tree.condition?.label ?? 'Ohne Bewertung')),
           subtitle: Text(
-            'Mittel aus ${countLabel(tree.ratingCount, 'Bewertung', 'Bewertungen')}',
+            context.tr('Mittel aus {count}', {
+              'count': countLabel(
+                tree.ratingCount,
+                context.tr('Bewertung'),
+                context.tr('Bewertungen'),
+              ),
+            }),
           ),
         ),
         ListTile(
@@ -148,55 +158,58 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
           leading: const Icon(Icons.straighten),
           title: Text(
             [
-              'Krone ca. ${tree.crownDiameterM} m',
-              if (tree.trunkGirthCm != null) 'Stammumfang ${tree.trunkGirthCm} cm',
-            ].join(' · '),
+              context.tr('Krone ca. {n} m', {'n': tree.crownDiameterM}),
+              if (tree.trunkGirthCm != null)
+                context.tr('Stammumfang {n} cm', {'n': tree.trunkGirthCm!}),
+            ].join(', '),
           ),
         ),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.place_outlined),
-          title: Text(
-            '${formatCoordinate(tree.position.lat)} N, ${formatCoordinate(tree.position.lon)} O',
-          ),
+          title: Text(context.coordinates(tree.position)),
           subtitle: state.fix == null
               ? null
               : Text(
-                  '${formatDistance(tree.position.distanceTo(state.fix!.position))} entfernt',
+                  context.tr('{distance} entfernt', {
+                    'distance': context.distance(
+                      tree.position.distanceTo(state.fix!.position),
+                    ),
+                  }),
                 ),
         ),
         const SizedBox(height: 8),
         FilledButton.tonalIcon(
           onPressed: () => openForm(context, CareRequestPage(tree: tree)),
           icon: const Icon(Icons.handyman_outlined),
-          label: const Text('Baumpflege anfragen'),
+          label: Text(context.tr('Baumpflege anfragen')),
         ),
         const Divider(height: 32),
         if (_error != null) ...[
           ErrorText(_error),
           TextButton(
             onPressed: () => _load(fillForm: true),
-            child: const Text('Erneut laden'),
+            child: Text(context.tr('Erneut laden')),
           ),
         ] else if (details == null)
           const Center(child: CircularProgressIndicator())
         else ...[
-          Text('Bewertungen', style: text.titleMedium),
+          Text(context.tr('Alle Bewertungen'), style: text.titleMedium),
           for (final r in details.ratings)
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: ConditionDot(r.condition, size: 24),
-              title: Text(r.condition.label),
+              title: Text(context.tr(r.condition.label)),
               subtitle: Text(
                 [
                   if (r.comment.isNotEmpty) r.comment,
-                  '${r.author} · ${formatDate(r.date)}',
+                  '${context.tr(r.author)}, ${context.date(r.date)}',
                 ].join('\n'),
               ),
             ),
           const SizedBox(height: 16),
           Text(
-            rated ? 'Deine Bewertung ändern' : 'Zustand bewerten',
+            rated ? context.tr('Deine Bewertung ändern') : context.tr('Zustand bewerten'),
             style: text.titleMedium,
           ),
           const SizedBox(height: 8),
@@ -209,19 +222,19 @@ class _TreeDetailsViewState extends State<_TreeDetailsView> {
             controller: _comment,
             maxLength: 400,
             maxLines: 3,
-            decoration: const InputDecoration(
-              labelText: 'Beobachtung (optional)',
-              hintText: 'z. B. Pilzbefall am Stammfuß',
+            decoration: InputDecoration(
+              labelText: context.tr('Beobachtung (optional)'),
+              hintText: context.tr('z. B. Pilzbefall am Stammfuß'),
             ),
           ),
           const SizedBox(height: 8),
-          SubmitButton(label: 'Bewertung speichern', onSubmit: _rate),
+          SubmitButton(label: context.tr('Bewertung speichern'), onSubmit: _rate),
         ],
         const SizedBox(height: 8),
         TextButton.icon(
           onPressed: () => openForm(context, FeedbackPage.bug(tree: tree)),
           icon: const Icon(Icons.flag_outlined),
-          label: const Text('Fehler in diesem Eintrag melden'),
+          label: Text(context.tr('Fehler in diesem Eintrag melden')),
         ),
       ],
     );

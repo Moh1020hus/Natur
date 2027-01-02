@@ -5,7 +5,6 @@ import 'package:image/image.dart' as img;
 import 'package:kronendach/data/demo_repository.dart';
 import 'package:kronendach/data/photo.dart';
 import 'package:kronendach/data/repository.dart';
-import 'package:kronendach/domain/format.dart';
 import 'package:kronendach/domain/models.dart';
 import 'package:kronendach/domain/validators.dart';
 
@@ -34,8 +33,6 @@ void main() {
     expect(validateContact('a@b.de'), isNull);
     expect(validateContact('ruf an'), isNotNull);
     expect(validateContact('12345'), isNotNull);
-    expect(formatDistance(999.4), '999 m');
-    expect(formatDistance(1234), '1,2 km');
     expect(Condition.fromAverage(1.5), Condition.medium);
   });
 

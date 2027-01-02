@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../domain/models.dart';
 import '../domain/validators.dart';
+import '../l10n/l10n.dart';
 import 'common.dart';
 
 /// Anfrage an Baumpflegefirmen. Der Betreiber leitet sie von Hand weiter.
@@ -39,20 +40,22 @@ class _CareRequestPageState extends State<CareRequestPage> {
     if (!mounted) return;
     Navigator.pop(
       context,
-      'Anfrage gesendet. Wir geben sie an Firmen in deiner Nähe weiter.',
+      context.tr('Anfrage gesendet. Wir geben sie an Firmen in deiner Nähe weiter.'),
     );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Baumpflege anfragen')),
+    appBar: AppBar(title: Text(context.tr('Baumpflege anfragen'))),
     body: Form(
       key: _form,
       child: PageBody(
         children: [
           Text(
-            '${widget.tree.species}: Standort, Maße und Fotos dieses Baums werden mitgeschickt. '
-            'Die Anfrage ist kostenlos und unverbindlich.',
+            context.tr(
+              '{species}: Standort, Maße und Fotos dieses Baums werden mitgeschickt. Die Anfrage ist kostenlos und unverbindlich.',
+              {'species': context.tr(widget.tree.species)},
+            ),
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -62,8 +65,11 @@ class _CareRequestPageState extends State<CareRequestPage> {
             maxLength: 5,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             autofillHints: const [AutofillHints.postalCode],
-            validator: validatePostcode,
-            decoration: const InputDecoration(labelText: 'Postleitzahl', counterText: ''),
+            validator: context.check(validatePostcode),
+            decoration: InputDecoration(
+              labelText: context.tr('Postleitzahl'),
+              counterText: '',
+            ),
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -72,10 +78,10 @@ class _CareRequestPageState extends State<CareRequestPage> {
             maxLength: 1000,
             minLines: 3,
             maxLines: 8,
-            validator: validateMessage,
-            decoration: const InputDecoration(
-              labelText: 'Was ist mit dem Baum?',
-              hintText: 'z. B. Ein großer Ast hängt über dem Gehweg',
+            validator: context.check(validateMessage),
+            decoration: InputDecoration(
+              labelText: context.tr('Was ist mit dem Baum?'),
+              hintText: context.tr('z. B. Ein großer Ast hängt über dem Gehweg'),
               alignLabelWithHint: true,
             ),
           ),
@@ -84,23 +90,24 @@ class _CareRequestPageState extends State<CareRequestPage> {
             key: const Key('contact'),
             controller: _contact,
             maxLength: 120,
-            validator: validateContact,
-            decoration: const InputDecoration(
-              labelText: 'Telefon oder E-Mail',
-              helperText: 'Damit die Firma dich erreicht',
+            validator: context.check(validateContact),
+            decoration: InputDecoration(
+              labelText: context.tr('Telefon oder E-Mail'),
+              helperText: context.tr('Damit die Firma dich erreicht'),
               counterText: '',
             ),
           ),
           const SizedBox(height: 8),
           ConsentField(
-            text:
-                'Ich willige ein, dass diese Angaben an bis zu drei Baumpflegefirmen in meiner Nähe '
-                'weitergegeben werden, damit sie mich zu dieser Anfrage kontaktieren. '
-                'Ich kann das jederzeit widerrufen.',
-            errorText: 'Ohne Einwilligung können wir die Anfrage nicht weitergeben.',
+            text: context.tr(
+              'Ich willige ein, dass diese Angaben an bis zu drei Baumpflegefirmen in meiner Nähe weitergegeben werden, damit sie mich zu dieser Anfrage kontaktieren. Ich kann das jederzeit widerrufen.',
+            ),
+            errorText: context.tr(
+              'Ohne Einwilligung können wir die Anfrage nicht weitergeben.',
+            ),
           ),
           const SizedBox(height: 16),
-          SubmitButton(label: 'Anfrage senden', onSubmit: _send),
+          SubmitButton(label: context.tr('Anfrage senden'), onSubmit: _send),
         ],
       ),
     ),

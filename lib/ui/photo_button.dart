@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/photo.dart';
 import '../data/repository.dart';
+import '../l10n/l10n.dart';
 import 'common.dart';
 
 /// Fragt nach Kamera oder Galerie und liefert das aufbereitete Foto.
@@ -36,18 +37,20 @@ class _PhotoButtonState extends State<PhotoButton> {
       MenuItemButton(
         leadingIcon: const Icon(Icons.photo_camera_outlined),
         onPressed: () => _pick(ImageSource.camera),
-        child: const Text('Foto aufnehmen'),
+        child: Text(context.tr('Foto aufnehmen')),
       ),
       MenuItemButton(
         leadingIcon: const Icon(Icons.photo_library_outlined),
         onPressed: () => _pick(ImageSource.gallery),
-        child: const Text('Aus Galerie wählen'),
+        child: Text(context.tr('Aus Galerie wählen')),
       ),
     ],
     builder: (context, menu, _) => FilledButton.tonalIcon(
       onPressed: _busy ? null : () => menu.isOpen ? menu.close() : menu.open(),
       icon: const Icon(Icons.add_a_photo_outlined),
-      label: Text(_busy ? 'Foto wird verarbeitet …' : 'Foto hinzufügen'),
+      label: Text(
+        _busy ? context.tr('Foto wird verarbeitet …') : context.tr('Foto hinzufügen'),
+      ),
     ),
   );
 }

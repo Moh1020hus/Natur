@@ -31,6 +31,7 @@ Future<void> main() async {
     repository = SupabaseRepository(supabase.client);
   }
   final state = AppState(repository, const DeviceLocationService());
+  await state.restoreLanguage();
   try {
     state.setUser(await repository.restoreSession());
   } on AppException {
@@ -46,17 +47,24 @@ class KronendachApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppScope(
     state: state,
-    child: MaterialApp(
-      title: 'Kronendach',
-      debugShowCheckedModeBanner: false,
-      locale: const Locale('de'),
-      supportedLocales: const [Locale('de')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      home: const _Root(),
+    child: ListenableBuilder(
+      listenable: state,
+      builder: (context, _) => MaterialApp(
+        title: 'Kronendach',
+        debugShowCheckedModeBanner: false,
+        locale: state.language == null ? null : Locale(state.language!),
+        // Englisch zuerst: gilt für alle Gerätesprachen außer Deutsch.
+        supportedLocales: const [Locale('en'), Locale('de')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        theme: _lightTheme,
+        darkTheme: _darkTheme,
+        home: const _Root(),
+      ),
     ),
   );
+
+  static final _lightTheme = buildTheme(Brightness.light);
+  static final _darkTheme = buildTheme(Brightness.dark);
 }
 
 class _Root extends StatelessWidget {
